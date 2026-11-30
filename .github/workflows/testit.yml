@@ -1,0 +1,37 @@
+# .github/workflows/testit.yml
+#
+# Ajaa rajapinnan ja kayttoliittyman testit jokaisesta pull requestista ja
+# main-haaran pushista. Matriisi ajaa saman tyon kummallekin kansiolle
+# rinnakkain, joten epaonnistuminen kertoo heti kumpi puoli hajosi.
+
+name: Testit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testit:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        osa: [api, web]
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.osa }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: ${{ matrix.osa }}/package-lock.json
+
+      - run: npm ci
+      - run: npm test
